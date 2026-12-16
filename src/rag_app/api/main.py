@@ -19,7 +19,7 @@ from rag_app.core.schemas import (
 )
 from rag_app.generation.citation_generator import CitationGenerator
 from rag_app.ingestion.chunker import chunk_file
-from rag_app.ingestion.indexer import index_chunks
+from rag_app.ingestion.indexer import ensure_hybrid_collection, index_chunks
 from rag_app.retrieval.hybrid_retriever import HybridRetriever
 
 UPLOAD_DIR = Path("data/uploads")
@@ -31,6 +31,16 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     retriever = HybridRetriever(settings=settings)
     generator = CitationGenerator(settings=settings)
+
+    # Auto-index the seed tax document on a fresh cloud deployment where qdrant_storage is empty
+    ensure_hybrid_collection(retriever.client, settings)
+    seed_file = Path("data/indian_tax_rules_fy25_26.md")
+    existing_count = retriever.client.count(
+        collection_name=settings.qdrant_collection_name,
+        exact=True,
+    ).count
+    if existing_count == 0 and seed_file.exists():
+        _ingest_local_file(seed_file, settings, retriever)
 
     app.state.settings = settings
     app.state.retriever = retriever
