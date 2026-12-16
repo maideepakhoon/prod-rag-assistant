@@ -1,0 +1,154 @@
+{
+  "llm_model": "openai/gpt-oss-120b",
+  "retrieval_comparison": {
+    "dense": {
+      "hit_rate_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "p50_latency_ms": 8.71,
+      "p95_latency_ms": 10.27
+    },
+    "sparse": {
+      "hit_rate_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "p50_latency_ms": 0.48,
+      "p95_latency_ms": 0.66
+    },
+    "hybrid": {
+      "hit_rate_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "p50_latency_ms": 9.05,
+      "p95_latency_ms": 10.17
+    }
+  },
+  "end_to_end": {
+    "metrics": {
+      "citation_grounding_rate": 1.0,
+      "answer_keyword_recall": 0.85,
+      "out_of_scope_abstention_accuracy": 1.0,
+      "e2e_p50_latency_ms": 1235.36,
+      "e2e_p95_latency_ms": 5260.74
+    },
+    "cases": [
+      {
+        "id": "q01",
+        "category": "exact_section",
+        "question": "What are the income tax slabs under Section 115BAC for FY 2025-26?",
+        "should_answer": true,
+        "model_answered": true,
+        "citations_count": 1,
+        "passed": true,
+        "latency_ms": 1455.76
+      },
+      {
+        "id": "q02",
+        "category": "exact_section",
+        "question": "What is the Section 87A tax rebate limit under the New Tax Regime?",
+        "should_answer": true,
+        "model_answered": true,
+        "citations_count": 1,
+        "passed": true,
+        "latency_ms": 800.7
+      },
+      {
+        "id": "q03",
+        "category": "semantic_paraphrase",
+        "question": "How much flat deduction from salary do employees get in the new regime?",
+        "should_answer": true,
+        "model_answered": true,
+        "citations_count": 1,
+        "passed": true,
+        "latency_ms": 682.41
+      },
+      {
+        "id": "q04",
+        "category": "semantic_paraphrase",
+        "question": "Which tax-saving investments like PPF and ELSS qualify for the 1.5 lakh limit?",
+        "should_answer": true,
+        "model_answered": true,
+        "citations_count": 1,
+        "passed": true,
+        "latency_ms": 1476.12
+      },
+      {
+        "id": "q05",
+        "category": "exact_section",
+        "question": "How much extra deduction is allowed for self-contribution to NPS under Section 80CCD(1B)?",
+        "should_answer": true,
+        "model_answered": true,
+        "citations_count": 1,
+        "passed": true,
+        "latency_ms": 1014.96
+      },
+      {
+        "id": "q06",
+        "category": "hybrid_comparison",
+        "question": "What percentage of basic salary can an employer contribute to NPS under Section 80CCD(2) in the New Tax Regime?",
+        "should_answer": true,
+        "model_answered": true,
+        "citations_count": 1,
+        "passed": true,
+        "latency_ms": 883.73
+      },
+      {
+        "id": "q07",
+        "category": "semantic_paraphrase",
+        "question": "How much tax deduction can I claim for my senior citizen parents' medical insurance?",
+        "should_answer": true,
+        "model_answered": true,
+        "citations_count": 1,
+        "passed": true,
+        "latency_ms": 1507.41
+      },
+      {
+        "id": "q08",
+        "category": "semantic_paraphrase",
+        "question": "How is house rent exemption calculated for someone living in a rented apartment in Mumbai?",
+        "should_answer": true,
+        "model_answered": true,
+        "citations_count": 1,
+        "passed": true,
+        "latency_ms": 978.74
+      },
+      {
+        "id": "q09",
+        "category": "exact_section",
+        "question": "What is the maximum home loan interest deduction under Section 24(b) for a self-occupied house?",
+        "should_answer": true,
+        "model_answered": true,
+        "citations_count": 1,
+        "passed": true,
+        "latency_ms": 981.92
+      },
+      {
+        "id": "q10",
+        "category": "exact_section",
+        "question": "What are the tax rates on short-term and long-term capital gains for listed equity shares under Sections 111A and 112A?",
+        "should_answer": true,
+        "model_answered": true,
+        "citations_count": 1,
+        "passed": true,
+        "latency_ms": 5305.26
+      },
+      {
+        "id": "q11",
+        "category": "out_of_scope_trap",
+        "question": "What is the flat tax rate on cryptocurrency and virtual digital assets under Section 115BBH?",
+        "should_answer": false,
+        "model_answered": false,
+        "citations_count": 0,
+        "passed": true,
+        "latency_ms": 5224.31
+      },
+      {
+        "id": "q12",
+        "category": "out_of_scope_trap",
+        "question": "What is the GST rate on commercial health insurance policies in India?",
+        "should_answer": false,
+        "model_answered": false,
+        "citations_count": 0,
+        "passed": true,
+        "latency_ms": 4661.73
+      }
+    ]
+  }
+}

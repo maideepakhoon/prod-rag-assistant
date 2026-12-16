@@ -1,0 +1,20 @@
+﻿# Web Framework & ASGI Server
+fastapi>=0.136.0,<0.169.0
+uvicorn[standard]>=0.38.0,<0.58.0
+
+# Configuration & Data Validation
+pydantic>=2.10.0,<3.0.0
+pydantic-settings>=2.12.0,<3.0.0
+python-dotenv>=1.1.0,<2.0.0
+
+# Vector Database & Lightweight ONNX Embeddings
+qdrant-client>=1.16.0,<1.21.0
+fastembed>=0.9.0,<0.10.0
+
+# LLM Client (Compatible with OpenAI, Groq, Gemini OpenAI-compat, or Ollama)
+openai>=3.0.0,<4.0.0
+
+# Document Parsing & Evaluation Utilities
+pypdf>=7.0.0,<8.0.0
+numpy>=2.0.0,<3.0.0
+python-multipart>=0.0.12,<1.0.0

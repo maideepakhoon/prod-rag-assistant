@@ -1,0 +1,98 @@
+[
+  {
+    "id": "q01",
+    "category": "exact_section",
+    "question": "What are the income tax slabs under Section 115BAC for FY 2025-26?",
+    "expected_section_keyword": "Section 115BAC",
+    "expected_answer_keywords": ["4,00,000", "30%"],
+    "should_answer": true
+  },
+  {
+    "id": "q02",
+    "category": "exact_section",
+    "question": "What is the Section 87A tax rebate limit under the New Tax Regime?",
+    "expected_section_keyword": "Section 87A",
+    "expected_answer_keywords": ["60,000", "12,00,000"],
+    "should_answer": true
+  },
+  {
+    "id": "q03",
+    "category": "semantic_paraphrase",
+    "question": "How much flat deduction from salary do employees get in the new regime?",
+    "expected_section_keyword": "Section 16(ia)",
+    "expected_answer_keywords": ["75,000"],
+    "should_answer": true
+  },
+  {
+    "id": "q04",
+    "category": "semantic_paraphrase",
+    "question": "Which tax-saving investments like PPF and ELSS qualify for the 1.5 lakh limit?",
+    "expected_section_keyword": "Section 80C",
+    "expected_answer_keywords": ["1,50,000", "Old Tax Regime"],
+    "should_answer": true
+  },
+  {
+    "id": "q05",
+    "category": "exact_section",
+    "question": "How much extra deduction is allowed for self-contribution to NPS under Section 80CCD(1B)?",
+    "expected_section_keyword": "Section 80CCD(1B)",
+    "expected_answer_keywords": ["50,000", "Old Tax Regime"],
+    "should_answer": true
+  },
+  {
+    "id": "q06",
+    "category": "hybrid_comparison",
+    "question": "What percentage of basic salary can an employer contribute to NPS under Section 80CCD(2) in the New Tax Regime?",
+    "expected_section_keyword": "Section 80CCD(2)",
+    "expected_answer_keywords": ["14%"],
+    "should_answer": true
+  },
+  {
+    "id": "q07",
+    "category": "semantic_paraphrase",
+    "question": "How much tax deduction can I claim for my senior citizen parents' medical insurance?",
+    "expected_section_keyword": "Section 80D",
+    "expected_answer_keywords": ["50,000", "Old Tax Regime"],
+    "should_answer": true
+  },
+  {
+    "id": "q08",
+    "category": "semantic_paraphrase",
+    "question": "How is house rent exemption calculated for someone living in a rented apartment in Mumbai?",
+    "expected_section_keyword": "Section 10(13A)",
+    "expected_answer_keywords": ["50%", "10%"],
+    "should_answer": true
+  },
+  {
+    "id": "q09",
+    "category": "exact_section",
+    "question": "What is the maximum home loan interest deduction under Section 24(b) for a self-occupied house?",
+    "expected_section_keyword": "Section 24(b)",
+    "expected_answer_keywords": ["2,00,000", "Old Tax Regime"],
+    "should_answer": true
+  },
+  {
+    "id": "q10",
+    "category": "exact_section",
+    "question": "What are the tax rates on short-term and long-term capital gains for listed equity shares under Sections 111A and 112A?",
+    "expected_section_keyword": "Capital Gains Tax Rules",
+    "expected_answer_keywords": ["20%", "12.5%", "1,25,000"],
+    "should_answer": true
+  },
+  {
+    "id": "q11",
+    "category": "out_of_scope_trap",
+    "question": "What is the flat tax rate on cryptocurrency and virtual digital assets under Section 115BBH?",
+    "expected_section_keyword": null,
+    "expected_answer_keywords": [],
+    "should_answer": false
+  },
+  {
+    "id": "q12",
+    "category": "out_of_scope_trap",
+    "question": "What is the GST rate on commercial health insurance policies in India?",
+    "expected_section_keyword": null,
+    "expected_answer_keywords": [],
+    "should_answer": false
+  }
+]
