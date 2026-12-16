@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citation-Backed Hybrid RAG Assistant</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    .status-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .pill {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill strong { color: var(--text); }
+    .pill a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+    h2 {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+
+    input[type="text"], input[type="file"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-full { width: 100%; margin-top: 12px; }
+
+    .upload-msg {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .chip-list { display: flex; flex-direction: column; gap: 8px; }
+    .chip {
+      text-align: left;
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 400;
+      font-size: 0.82rem;
+      padding: 8px 10px;
+    }
+    .chip:hover { border-color: var(--accent); }
+
+    .main-area { display: flex; flex-direction: column; gap: 16px; }
+
+    .query-box { display: flex; gap: 10px; }
+    .query-box input { flex: 1; padding: 12px 14px; font-size: 0.95rem; }
+    .query-box button { padding: 0 20px; }
+
+    .results-feed { display: flex; flex-direction: column; gap: 16px; }
+
+    .answer-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .q-header {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+    .badge {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.15); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge-abstain { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-metric { background: var(--panel-light); color: var(--muted); border: 1px solid var(--border); }
+
+    .answer-text {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+    }
+
+    .citations-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .citations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .citation-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+    .citation-item .cit-top {
+      display: flex;
+      justify-content: space-between;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .citation-item .cit-sec { color: var(--text); font-weight: 500; margin-bottom: 3px; }
+    .citation-item .cit-file { color: var(--muted); font-size: 0.75rem; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Citation-Backed Hybrid RAG Assistant</h1>
+      <p>Dense (bge-small) + Sparse (BM25) RRF Search with Verified Citations</p>
+    </div>
+    <div class="status-bar">
+      <span class="pill" id="healthStatus">Connecting...</span>
+      <span class="pill"><a href="/docs" target="_blank">API Docs (/docs)</a></span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="card">
+        <h2>1. Upload Document</h2>
+        <form id="uploadForm">
+          <label for="docFile">Select .pdf or .md file</label>
+          <input type="file" id="docFile" accept=".pdf,.md" required />
+          <button type="submit" class="btn-full" id="uploadBtn">Upload &amp; Index</button>
+        </form>
+        <div class="upload-msg" id="uploadStatus"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Search Controls</h2>
+        <label for="searchMode">Retrieval Mode</label>
+        <select id="searchMode">
+          <option value="hybrid" selected>Hybrid (Dense + BM25 RRF)</option>
+          <option value="dense">Dense Only (Semantic)</option>
+          <option value="sparse">Sparse Only (BM25 Keywords)</option>
+        </select>
+
+        <label for="topK">Top-K Chunks</label>
+        <select id="topK">
+          <option value="2">2 chunks</option>
+          <option value="3">3 chunks</option>
+          <option value="4" selected>4 chunks</option>
+          <option value="6">6 chunks</option>
+        </select>
+
+        <label for="sourceFilter">Filter by Filename (Optional)</label>
+        <input type="text" id="sourceFilter" placeholder="e.g., indian_tax_rules_fy25_26.md" />
+      </div>
+
+      <div class="card">
+        <h2>3. Sample Questions</h2>
+        <div class="chip-list">
+          <button type="button" class="chip" onclick="askSample('What is the Section 87A tax rebate under the New Tax Regime?')">
+            Section 87A rebate in New Regime
+          </button>
+          <button type="button" class="chip" onclick="askSample('How much extra NPS deduction is allowed under Section 80CCD(1B)?')">
+            Extra NPS deduction (80CCD(1B))
+          </button>
+          <button type="button" class="chip" onclick="askSample('What is the tax rate on cryptocurrency gains in India?')">
+            Out-of-scope trap (Crypto tax)
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <div class="card">
+        <form class="query-box" id="queryForm">
+          <input
+            type="text"
+            id="questionInput"
+            placeholder="Ask a question about your indexed documents..."
+            minlength="3"
+            required
+          />
+          <button type="submit" id="askBtn">Ask</button>
+        </form>
+      </div>
+
+      <div class="results-feed" id="resultsFeed">
+        <div class="empty-state" id="emptyState">
+          Ask a question above or click a sample question on the left to see hybrid search, verified citations, and latency metrics in action.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function refreshHealth() {
+      const badge = document.getElementById("healthStatus");
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        badge.innerHTML = `Model: <strong>${escapeHtml(data.llm_model)}</strong> &bull; Indexed Chunks: <strong>${data.indexed_chunks}</strong>`;
+      } catch {
+        badge.textContent = "Server offline";
+      }
+    }
+
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("docFile");
+      const statusDiv = document.getElementById("uploadStatus");
+      const btn = document.getElementById("uploadBtn");
+
+      if (!fileInput.files.length) return;
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      btn.disabled = true;
+      btn.textContent = "Indexing...";
+      statusDiv.textContent = "Parsing and embedding document...";
+
+      try {
+        const res = await fetch("/api/v1/ingest/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+
+        const uploadedName = fileInput.files[0].name;
+        statusDiv.innerHTML = `<span style="color: var(--success)">Indexed ${data.chunks_indexed} chunks from <strong>${escapeHtml(uploadedName)}</strong> (Total: ${data.total_collection_points}).</span>`;
+        document.getElementById("sourceFilter").value = uploadedName;
+        fileInput.value = "";
+        refreshHealth();
+      } catch (err) {
+        statusDiv.innerHTML = `<span style="color: var(--danger)">Error: ${escapeHtml(err.message)}</span>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload & Index";
+      }
+    });
+
+    async function submitQuestion(questionText) {
+      const askBtn = document.getElementById("askBtn");
+      const feed = document.getElementById("resultsFeed");
+      const emptyState = document.getElementById("emptyState");
+      if (emptyState) emptyState.remove();
+
+      const mode = document.getElementById("searchMode").value;
+      const topK = parseInt(document.getElementById("topK").value, 10);
+      const sourceFilterRaw = document.getElementById("sourceFilter").value.trim();
+
+      askBtn.disabled = true;
+      askBtn.textContent = "Searching...";
+
+      const placeholder = document.createElement("div");
+      placeholder.className = "answer-card";
+      placeholder.innerHTML = `<div class="q-header">Q: ${escapeHtml(questionText)}</div><p style="color: var(--muted)">Running ${escapeHtml(mode)} search and verifying citations...</p>`;
+      feed.prepend(placeholder);
+
+      try {
+        const res = await fetch("/api/v1/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: questionText,
+            top_k: topK,
+            mode: mode,
+            source_filter: sourceFilterRaw || null,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Query failed");
+
+        const statusBadge = data.answered
+          ? `<span class="badge badge-ok">Grounded Answer</span>`
+          : `<span class="badge badge-abstain">Abstained (Insufficient Info)</span>`;
+
+        const citationsHtml = data.citations.length
+          ? `
+            <div class="citations-title">Verified Sources (${data.citations.length})</div>
+            <div class="citations-grid">
+              ${data.citations
+                .map(
+                  (c) => `
+                <div class="citation-item">
+                  <div class="cit-top">
+                    <span>[Source ${c.source_number}]</span>
+                    <span>Score: ${c.relevance_score}</span>
+                  </div>
+                  <div class="cit-sec">${escapeHtml(c.section)}</div>
+                  <div class="cit-file">${escapeHtml(c.source)}</div>
+                </div>`
+                )
+                .join("")}
+            </div>`
+          : "";
+
+        placeholder.innerHTML = `
+          <div class="q-header"><strong>Q:</strong> ${escapeHtml(data.question)}</div>
+          <div class="badges">
+            ${statusBadge}
+            <span class="badge badge-metric">Mode: ${escapeHtml(data.mode.toUpperCase())}</span>
+            <span class="badge badge-metric">Retrieval: ${data.latency.retrieval_ms} ms</span>
+            <span class="badge badge-metric">LLM: ${data.latency.generation_ms} ms</span>
+            <span class="badge badge-metric">Total: ${data.latency.total_ms} ms</span>
+          </div>
+          <div class="answer-text">${escapeHtml(data.answer)}</div>
+          ${citationsHtml}
+        `;
+      } catch (err) {
+        placeholder.innerHTML = `
+          <div class="q-header"><strong>Q:</strong> ${escapeHtml(questionText)}</div>
+          <p style="color: var(--danger)">Error: ${escapeHtml(err.message)}</p>
+        `;
+      } finally {
+        askBtn.disabled = false;
+        askBtn.textContent = "Ask";
+      }
+    }
+
+    document.getElementById("queryForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("questionInput");
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+      submitQuestion(q);
+    });
+
+    function askSample(text) {
+      submitQuestion(text);
+    }
+
+    refreshHealth();
+  </script>
+</body>
+</html>

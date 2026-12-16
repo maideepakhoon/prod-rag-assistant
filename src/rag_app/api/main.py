@@ -5,7 +5,8 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
+FRONTEND_FILE = Path("static/index.html")
 
 from rag_app.core.config import Settings, get_settings
 from rag_app.core.schemas import (
@@ -50,8 +51,10 @@ app = FastAPI(
 
 
 @app.get("/", include_in_schema=False)
-async def root_redirect() -> RedirectResponse:
-    """Automatically sends browser visitors from / to interactive /docs."""
+async def serve_frontend():
+    """Serves the interactive web UI at / (falls back to /docs if missing)."""
+    if FRONTEND_FILE.exists():
+        return FileResponse(FRONTEND_FILE)
     return RedirectResponse(url="/docs")
 
 
